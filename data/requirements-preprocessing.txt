@@ -1,0 +1,6 @@
+datasets
+numpy
+pandas
+pyarrow
+langdetect
+scikit-learn

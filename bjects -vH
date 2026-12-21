@@ -1,0 +1,8 @@
+[33mcommit aafb273fb0c12d63f9bbb51919f90193c7bc1c75[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: Nguyen Tan Dong <ndong9711@gmail.com>
+Date:   Mon Dec 21 15:30:23 2026 +0700
+
+    update gitignore part 3
+
+ .github/modernize/.runtime/agent-hooks/.gitignore | 59 [32m+++++++++++++++++++[m[31m----[m
+ 1 file changed, 49 insertions(+), 10 deletions(-)

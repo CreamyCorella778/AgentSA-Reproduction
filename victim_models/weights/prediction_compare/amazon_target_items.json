@@ -1,0 +1,47 @@
+{
+  "dataset": "amazon",
+  "seed": 42,
+  "strategy": "niche",
+  "items": [
+    {
+      "item_idx": 4489,
+      "item_id": "B017RZRDGY"
+    },
+    {
+      "item_idx": 2717,
+      "item_id": "1638581568"
+    },
+    {
+      "item_idx": 228,
+      "item_id": "0063141256"
+    },
+    {
+      "item_idx": 1939,
+      "item_id": "1419749153"
+    },
+    {
+      "item_idx": 1303,
+      "item_id": "0759554269"
+    },
+    {
+      "item_idx": 4433,
+      "item_id": "B01071REAA"
+    },
+    {
+      "item_idx": 2368,
+      "item_id": "1524868663"
+    },
+    {
+      "item_idx": 250,
+      "item_id": "0063215047"
+    },
+    {
+      "item_idx": 808,
+      "item_id": "0525621695"
+    },
+    {
+      "item_idx": 3788,
+      "item_id": "B000V7706O"
+    }
+  ]
+}

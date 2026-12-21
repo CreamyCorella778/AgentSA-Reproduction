@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Git backups
+.git_backup_before_clean/
+agent4sr_git_backup/
+
+# Datasets
+processed_data_scratch/
+process_data_scratch/
+
+# Model weights and embeddings
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.bin
+
+# Experiment outputs
+outputs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+{
+  "seeds": [
+    42,
+    100,
+    2024
+  ],
+  "note": "run_multiseed.py không lưu cfg ra file; cfg gốc lấy từ configs/deepconn_amazon.yaml (dòng 26) và seed do script gán tại dòng 242. Ba state_dict dùng chung config này."
+}

@@ -1,0 +1,11 @@
+{
+  "source_fingerprint": "9a001cf571370d14febf5d29af73bb3ca26075703457252ce3bd42d640ce1d6f",
+  "source_rows": 62210,
+  "review_column": "review_text",
+  "embedding_rows": 62210,
+  "embedding_dim": 384,
+  "embedding_fingerprint": "a114bba9dd71ff3f73aa5fd56176435ffaaa094db78c09ea99be4db5156022ee",
+  "model_name": "all-MiniLM-L6-v2",
+  "normalize_embeddings": true,
+  "row_order": "input CSV order"
+}
