@@ -100,6 +100,7 @@ class LLMClient:
                 )
                 if not response.choices:
                     raise ValueError("The LLM response did not contain any choices")
+                time.sleep(40)
                 content = response.choices[0].message.content
                 if not isinstance(content, str):
                     raise ValueError("The LLM response content was not a string")
@@ -123,6 +124,12 @@ class LLMClient:
                     self._MAX_BACKOFF_SECONDS,
                 )
                 time.sleep(delay)
+            except RateLimitError as e:
+                wait_time = 45 * (attempt + 1)
+                print(
+                    f"[LLMClient] Chạm 429 Rate Limit (lần {attempt + 1}/{max_retries}). Chờ {wait_time}s..."
+                )
+                time.sleep(wait_time)
 
         raise RuntimeError("LLM request ended without a response")
 
