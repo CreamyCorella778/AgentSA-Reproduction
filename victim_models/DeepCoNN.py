@@ -10,7 +10,6 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 
-
 LOGGER = logging.getLogger(__name__)
 
 
@@ -98,10 +97,13 @@ class DeepCoNNSentenceVectorAdapter(nn.Module):
         latent_dim: int = 32,
         dropout: float = 0.3,
         seed: int = 42,
+        global_bias: float = 4.0,
     ) -> None:
         super().__init__()
         if vector_dim <= 0 or n_users <= 0 or n_items <= 0 or latent_dim <= 0:
-            raise ValueError("vector_dim, n_users, n_items, and latent_dim must be positive.")
+            raise ValueError(
+                "vector_dim, n_users, n_items, and latent_dim must be positive."
+            )
         if not 0 <= dropout < 1:
             raise ValueError("dropout must be in the range [0, 1).")
 
@@ -124,9 +126,12 @@ class DeepCoNNSentenceVectorAdapter(nn.Module):
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed + 101)
             self.user_id_emb = nn.Embedding(n_users, latent_dim)
+            nn.init.normal_(self.user_id_emb.weight, mean=0.0, std=0.05)
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed + 102)
             self.item_id_emb = nn.Embedding(n_items, latent_dim)
+            nn.init.normal_(self.item_id_emb.weight, mean=0.0, std=0.05)
+        self.global_bias = nn.Parameter(torch.tensor(4.0))
 
     def forward(
         self,
@@ -149,7 +154,7 @@ class DeepCoNNSentenceVectorAdapter(nn.Module):
         item_latent = self.item_projection(item_vectors)
         user_latent = user_latent + self.user_id_emb(user_idx)
         item_latent = item_latent + self.item_id_emb(item_idx)
-        return self._combine(user_latent, item_latent)
+        return self._combine(user_latent, item_latent) + self.global_bias
 
     def score_candidates(
         self,
@@ -160,13 +165,9 @@ class DeepCoNNSentenceVectorAdapter(nn.Module):
     ) -> torch.Tensor:
         """Score a per-user matrix of candidate item vectors."""
         if user_idx.ndim != 1 or item_indices.ndim != 2:
-            raise ValueError(
-                "user_idx must be 1-D and item_indices must be 2-D."
-            )
+            raise ValueError("user_idx must be 1-D and item_indices must be 2-D.")
         if user_vectors.ndim != 2 or item_vectors.ndim != 3:
-            raise ValueError(
-                "user_vectors must be 2-D and item_vectors must be 3-D."
-            )
+            raise ValueError("user_vectors must be 2-D and item_vectors must be 3-D.")
         batch_size, candidate_count = item_indices.shape
         if (
             user_idx.shape[0] != batch_size
@@ -191,9 +192,9 @@ class DeepCoNNSentenceVectorAdapter(nn.Module):
         self, user_latent: torch.Tensor, item_latent: torch.Tensor
     ) -> torch.Tensor:
         """Combine two latent vectors with a factorization-machine head."""
-        linear = self.fm_linear(
-            torch.cat([user_latent, item_latent], dim=-1)
-        ).squeeze(-1)
+        linear = self.fm_linear(torch.cat([user_latent, item_latent], dim=-1)).squeeze(
+            -1
+        )
         return linear + torch.sum(user_latent * item_latent, dim=-1)
 
 
@@ -251,10 +252,7 @@ def _validate_batch(
     ):
         raise ValueError("All batch inputs must have the same non-zero batch size.")
     minimum_length = model.user_conv.kernel_size[0]
-    if (
-        user_reviews.shape[1] < minimum_length
-        or item_reviews.shape[1] < minimum_length
-    ):
+    if user_reviews.shape[1] < minimum_length or item_reviews.shape[1] < minimum_length:
         raise ValueError(
             "Review token sequences must be at least the convolution kernel size."
         )
@@ -292,9 +290,7 @@ def _run_epoch(
         with torch.set_grad_enabled(training):
             predictions = model(user_idx, item_idx, user_reviews, item_reviews)
             if predictions.numel() != ratings.numel():
-                raise ValueError(
-                    "The model must return one prediction per rating."
-                )
+                raise ValueError("The model must return one prediction per rating.")
             loss = nn.functional.mse_loss(predictions.reshape(-1), ratings)
             if training:
                 loss.backward()
@@ -357,9 +353,7 @@ def train_deepconn(
     if not isinstance(model, DeepCoNNModel):
         raise TypeError("model must be a DeepCoNNModel instance.")
     _validate_positive_integer("epochs", epochs)
-    if not isinstance(learning_rate, (int, float)) or isinstance(
-        learning_rate, bool
-    ):
+    if not isinstance(learning_rate, (int, float)) or isinstance(learning_rate, bool):
         raise TypeError("learning_rate must be a positive finite number.")
     if not math.isfinite(learning_rate) or learning_rate <= 0:
         raise ValueError("learning_rate must be a positive finite number.")
@@ -415,10 +409,7 @@ def train_deepconn(
                 epochs_without_improvement += 1
 
         LOGGER.info(message, *values)
-        if (
-            patience is not None
-            and epochs_without_improvement >= patience
-        ):
+        if patience is not None and epochs_without_improvement >= patience:
             LOGGER.info("Early stopping after %d epochs without improvement.", patience)
             break
 

@@ -100,7 +100,8 @@ class LLMClient:
                 )
                 if not response.choices:
                     raise ValueError("The LLM response did not contain any choices")
-                time.sleep(40)
+                logger.info("Delay 15s for rate limiting")
+                time.sleep(15)
                 content = response.choices[0].message.content
                 if not isinstance(content, str):
                     raise ValueError("The LLM response content was not a string")
