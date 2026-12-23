@@ -130,8 +130,9 @@ class FakeUserAgent:
             logger.info("Agent %s has no eligible items in this batch", self.agent_id)
             return []
 
+        first_item = next(iter(eligible_items.values()))
         selection_memory = self.memory.retrieve(
-            query_item_id=next(iter(eligible_items)),
+            query_item_id=first_item["item_id"],
             K=top_k_rel,
             M=top_m_rec,
         )
