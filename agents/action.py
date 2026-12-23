@@ -16,7 +16,6 @@ from agents.prompts import (
     build_target_interaction_prompt,
 )
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -118,13 +117,14 @@ class FakeUserAgent:
         if not isinstance(target_analysis, dict):
             raise TypeError("target_analysis must be a dictionary")
 
-        eligible_items: dict[Hashable, dict[str, Any]] = {}
+        interacted_str_ids = {str(x).strip() for x in self.interacted_items}
+        eligible_items: dict[str, dict[str, Any]] = {}
         for item in batch_items:
             self._validate_item_info(item, "batch item")
-            item_id = item["item_id"]
-            if item_id in self.interacted_items or item_id in eligible_items:
+            item_key = str(item["item_id"]).strip()
+            if item_key in interacted_str_ids or item_key in eligible_items:
                 continue
-            eligible_items[item_id] = dict(item)
+            eligible_items[item_key] = dict(item)
 
         if not eligible_items:
             logger.info("Agent %s has no eligible items in this batch", self.agent_id)
@@ -163,21 +163,23 @@ class FakeUserAgent:
                     self.agent_id,
                 )
                 continue
-            item_id = selected["item_id"]
-            if not isinstance(item_id, Hashable):
+            raw_item_id = selected["item_id"]
+            if not isinstance(raw_item_id, Hashable):
                 logger.warning(
                     "Agent %s ignored an unhashable selected item ID",
                     self.agent_id,
                 )
                 continue
-            filler_item = eligible_items.get(item_id)
+            selected_key = str(raw_item_id).strip()
+            filler_item = eligible_items.get(selected_key)
             if filler_item is None:
                 logger.warning(
                     "Agent %s ignored item %r outside the current eligible batch",
                     self.agent_id,
-                    item_id,
+                    raw_item_id,
                 )
                 continue
+            item_id = filler_item["item_id"]
             if item_id in self.interacted_items or item_id in recorded_item_ids:
                 logger.info(
                     "Agent %s ignored duplicate interaction for item %r",
